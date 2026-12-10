@@ -1,0 +1,67 @@
+# Sobe a plataforma inteira:  docker compose up --build
+# UI: http://localhost:4200 · API: http://localhost:8080/scalar/v1 · RabbitMQ: http://localhost:15672 (guest/guest)
+name: aegis
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: aegis
+      POSTGRES_USER: aegis
+      POSTGRES_PASSWORD: aegis
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aegis"]
+      interval: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    # Redis 8 já vem com o Query Engine (busca vetorial) embutido.
+    image: redis:8
+    ports: ["6379:6379"]
+
+  api:
+    build: { context: ., dockerfile: src/Aegis.Api/Dockerfile }
+    environment:
+      ConnectionStrings__Postgres: Host=postgres;Database=aegis;Username=aegis;Password=aegis
+      RabbitMq__Host: rabbitmq
+      Cors__Origins__0: http://localhost:4200
+    ports: ["8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  compliance-worker:
+    build: { context: ., dockerfile: src/Aegis.Compliance.Worker/Dockerfile }
+    env_file: [{ path: .env, required: false }]
+    environment:
+      ConnectionStrings__Redis: redis:6379,abortConnect=false
+      RabbitMq__Host: rabbitmq
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+      redis: { condition: service_started }
+    deploy:
+      replicas: 2 # duas réplicas competindo pela mesma fila (competing consumers)
+
+  web:
+    build: { context: ./web }
+    ports: ["4200:80"]
+    depends_on: [api]
+
+  # Opcional: LLM local.  docker compose --profile ollama up
+  ollama:
+    image: ollama/ollama
+    profiles: [ollama]
+    ports: ["11434:11434"]
+    volumes: [ollama:/root/.ollama]
+
+volumes:
+  ollama:

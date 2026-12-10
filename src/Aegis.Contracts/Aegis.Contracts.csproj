@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Contratos de mensagens compartilhados entre os serviços.
+       Regra: só records simples (DTOs), nada de lógica. Mudanças devem ser
+       retrocompatíveis (adicionar campos opcionais, nunca renomear). -->
+</Project>

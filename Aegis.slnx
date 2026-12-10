@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Aegis.Domain/Aegis.Domain.csproj" />
+    <Project Path="src/Aegis.Contracts/Aegis.Contracts.csproj" />
+    <Project Path="src/Aegis.Api/Aegis.Api.csproj" />
+    <Project Path="src/Aegis.Compliance.Worker/Aegis.Compliance.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Aegis.Domain.Tests/Aegis.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
