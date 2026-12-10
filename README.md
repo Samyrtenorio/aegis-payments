@@ -14,6 +14,11 @@ sobre microsserviços .NET orientados a eventos.**
 
 ![Aegis UI](docs/images/aegis-1.png)
 
+
+### 🔴 [Demo ao vivo](https://aegis-payments-lime.vercel.app)
+
+<sub>Frontend em modo demo na Vercel: o agente de compliance roda no navegador; use os cenários "Aprovado", "Sanção" e "Acima do limite". A arquitetura completa (.NET, mensageria, banco vetorial) roda com <code>docker compose up</code>.</sub>
+
 </div>
 
 > 🇺🇸 **TL;DR for recruiters:** An event-driven .NET 10 platform for international payments. Every order is
